@@ -385,7 +385,7 @@ private:
         };
         const Radio& radio = options_.radio;
         figure(0.0f, kTransmit, "Transmit", transmit_frequency(radio.uplink, look->range_rate), radio.uplink,
-               radio.uplink == Radio{}.uplink ? ", 67 Hz tone" : "");  // the repeater only opens with it
+               radio.uplink == kRepeaterUplink ? ", 67 Hz tone" : "");
         figure(std::max(left_width / 2.0f, 146.0f * u), kReceive, "Receive", receive_frequency(radio.downlink, look->range_rate),
                radio.downlink, "");
         const float figures = 72.0f * u;

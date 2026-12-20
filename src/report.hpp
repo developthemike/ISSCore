@@ -11,11 +11,14 @@
 namespace iss {
 
 // The two frequencies in MHz as the ISS uses them, before any Doppler correction. The defaults
-// are those of its FM voice repeater.
+// are for voice contacts with the crew from the Americas, the Pacific and southern Asia.
 struct Radio {
-    double uplink   = 145.990;  // the ISS listens here
-    double downlink = 437.800;  // and transmits here
+    double uplink   = 144.490;  // the ISS listens here
+    double downlink = 145.800;  // and transmits here
 };
+
+// Where the ISS's FM repeater listens. It only opens for signals with a 67 Hz tone.
+inline constexpr double kRepeaterUplink = 145.990;
 
 // The elements this far from their epoch, in seconds, no longer give good pass times.
 inline constexpr double kStaleAge = 7.0 * kSecondsPerDay;

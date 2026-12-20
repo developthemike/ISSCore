@@ -3,7 +3,7 @@
 A C++20 program that predicts when the International Space Station passes over a place, and
 which frequencies to tune a radio to while it does. It shows the ISS's track on a live world map,
 a map of your location, the next passes, and the corrected transmit and receive frequencies for
-the station's amateur radio repeater (145.990 MHz up, 437.800 MHz down).
+talking to its crew by amateur radio (144.490 MHz up, 145.800 MHz down).
 
 ![isscore during a pass over Houston: a world map with the ISS, its track and the area that can see it, a map of the surroundings, the list of passes, the corrected frequencies as numbers, curves and a table, and the path of the pass across the sky](docs/screenshot.png)
 
@@ -42,7 +42,7 @@ Add any of these; `--help` lists the rest:
 | `--min-elevation 10` | count the ISS as in view only above 10°, for example because of trees |
 | `--time 2026-12-24T18:00` | start from this time (UTC) instead of now |
 | `--utc` | show times in UTC instead of local time |
-| `--tx 145.200 --rx 145.800` | correct other frequencies (MHz) |
+| `--tx 145.990 --rx 437.800` | use other frequencies (MHz), here those of the ISS's repeater |
 | `--elements iss.tle` | use your own orbital elements, CelesTrak CSV or TLE, and no network |
 | `--snapshot passes.png` | save a picture of the window and exit |
 
@@ -72,14 +72,24 @@ Add any of these; `--help` lists the rest:
 
 ## On the air
 
-The ISS moves at up to 6.9 km/s relative to you, which shifts the uplink by up to 3.4 kHz and the
-downlink by up to 10.1 kHz. While it approaches, its signal arrives too high and yours must be
-sent low; after the highest point it is the other way round. *Transmit* is what to send so that
-the ISS receives 145.990 MHz, and *Receive* is where its 437.800 MHz arrives.
+The ISS moves at up to 6.9 km/s relative to you. That shifts its frequencies by up to 3.4 kHz on
+2 m and up to 10.1 kHz on 70 cm. While it approaches, its signal arrives too high and yours must be
+sent low; after the highest point it is the other way round. *Transmit* is what to send so that the
+ISS receives its uplink frequency, and *Receive* is where its downlink arrives.
 
-The uplink needs a 67 Hz (CTCSS) tone to open the repeater, and transmitting needs an amateur radio
-licence. The repeater is switched off at times, for example during spacewalks:
-[ARISS lists the current status](https://www.ariss.org/current-status-of-iss-stations.html).
+The defaults are for voice contacts with the crew. Set other frequencies with `--tx` and `--rx`;
+these are some that [ARISS lists](https://www.ariss.org/contact-the-iss.html):
+
+| Use | Options |
+|---|---|
+| Voice, from the Americas, the Pacific and southern Asia | none needed: 144.490 up, 145.800 down |
+| Voice, from Europe, Russia and Africa | `--tx 145.200` |
+| FM repeater, which needs a 67 Hz (CTCSS) tone | `--tx 145.990 --rx 437.800` |
+
+Which of these work depends on the mode the station's radios are in, and the crew can only answer
+when their schedule allows. [ARISS lists the current status](https://www.ariss.org/current-status-of-iss-stations.html),
+including times when the radios are off, for example during spacewalks. Transmitting needs an
+amateur radio licence.
 
 ## How accurate is it?
 

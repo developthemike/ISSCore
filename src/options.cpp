@@ -28,8 +28,8 @@ Passes
   --utc                 show times in UTC instead of local time
 
 Radio
-  --tx MHZ              uplink, what the ISS listens to. Default 145.990
-  --rx MHZ              downlink, what the ISS transmits on. Default 437.800
+  --tx MHZ              uplink, what the ISS listens to. Default 144.490
+  --rx MHZ              downlink, what the ISS transmits on. Default 145.800
 
 Output
   --no-gui              print the passes and a tuning table, then exit

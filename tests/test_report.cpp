@@ -41,7 +41,8 @@ TEST(the_pass_list_has_one_line_per_pass)
 TEST(the_tuning_table_covers_the_pass)
 {
     const Fixture                  f;
-    const std::string              text  = tuning_table(f.passes.at(0), 1, f.orbit, f.observer, Radio{}, 60.0, Zone::Utc);
+    const Radio                    repeater{145.990, 437.800};
+    const std::string              text  = tuning_table(f.passes.at(0), 1, f.orbit, f.observer, repeater, 60.0, Zone::Utc);
     const std::vector<std::string> lines = lines_of(text);
     // A title, a blank line, the header, AOS, the 11 whole minutes 07:42 to 07:52, the peak, LOS.
     CHECK(lines.size() == 17);

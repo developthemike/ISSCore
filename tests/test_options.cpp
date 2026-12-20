@@ -52,7 +52,7 @@ TEST(bad_positions_are_rejected)
 TEST(the_command_line_is_parsed)
 {
     const Options o = parse_options({"--lat", "-33.87", "--lon", "151.21", "--alt", "58", "--passes", "5",
-                                     "--min-elevation", "10", "--utc", "--tx", "145.2", "--rx", "145.8", "--time",
+                                     "--min-elevation", "10", "--utc", "--tx", "145.99", "--rx", "437.8", "--time",
                                      "2026-12-24T18:00", "--no-gui", "--pass", "7", "--step", "10"});
     CHECK(o.place.has_value());
     CHECK_NEAR(o.place->latitude, -33.87, 0.0);
@@ -62,18 +62,18 @@ TEST(the_command_line_is_parsed)
     CHECK(o.pass == 7);
     CHECK_NEAR(o.min_elevation, 10.0, 0.0);
     CHECK(o.zone == Zone::Utc);
-    CHECK_NEAR(o.radio.uplink, 145.2, 0.0);
-    CHECK_NEAR(o.radio.downlink, 145.8, 0.0);
+    CHECK_NEAR(o.radio.uplink, 145.99, 0.0);
+    CHECK_NEAR(o.radio.downlink, 437.8, 0.0);
     CHECK(o.start.has_value());
     CHECK(o.text_only);
     CHECK_NEAR(o.step, 10.0, 0.0);
 }
 
-TEST(defaults_are_the_iss_repeater)
+TEST(defaults_are_the_crew_voice_frequencies)
 {
     const Options o = parse_options({"--lat", "1", "--lon", "2"});
-    CHECK_NEAR(o.radio.uplink, 145.990, 0.0);
-    CHECK_NEAR(o.radio.downlink, 437.800, 0.0);
+    CHECK_NEAR(o.radio.uplink, 144.490, 0.0);
+    CHECK_NEAR(o.radio.downlink, 145.800, 0.0);
     CHECK_NEAR(o.place->altitude, 0.0, 0.0);
     CHECK(!o.start.has_value());
     CHECK(!parse_options({}).place.has_value());  // the window asks for the place then
