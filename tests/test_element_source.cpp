@@ -1,6 +1,4 @@
 // Runs against a stand-in for curl, so that no test touches the network.
-#ifndef _WIN32
-
 #include "check.hpp"
 #include "element_source.hpp"
 #include "iss_sample.hpp"
@@ -11,12 +9,27 @@
 #include <fstream>
 #include <stdexcept>
 
+#ifdef _WIN32
+#include <process.h>
+#define getpid                         _getpid
+#define setenv(name, value, overwrite) _putenv_s(name, value)
+#define unsetenv(name)                 _putenv_s(name, "")
+#else
 #include <unistd.h>
+#endif
 
 namespace fs = std::filesystem;
 using namespace iss;
 
 namespace {
+
+#ifdef _WIN32
+const char* const kPathSeparator = ";";
+const char* const kCacheVariable = "LOCALAPPDATA";
+#else
+const char* const kPathSeparator = ":";
+const char* const kCacheVariable = "XDG_CACHE_HOME";
+#endif
 
 // A temporary directory with the fake curl at the front of PATH and an empty cache.
 class FakeNetwork {
@@ -26,13 +39,13 @@ public:
         fs::remove_all(root_);
         fs::create_directories(root_ / "bin");
         old_path_ = std::getenv("PATH");
-        setenv("PATH", ((root_ / "bin").string() + ":" + old_path_).c_str(), 1);
-        setenv("XDG_CACHE_HOME", (root_ / "cache").c_str(), 1);
+        setenv("PATH", ((root_ / "bin").string() + kPathSeparator + old_path_).c_str(), 1);
+        setenv(kCacheVariable, (root_ / "cache").string().c_str(), 1);
     }
     ~FakeNetwork()
     {
         setenv("PATH", old_path_.c_str(), 1);
-        unsetenv("XDG_CACHE_HOME");
+        unsetenv(kCacheVariable);
         fs::remove_all(root_);
     }
 
@@ -40,10 +53,16 @@ public:
     void answer(const std::string& body, const std::string& http_code, int exit_code = 0)
     {
         std::ofstream(root_ / "body") << body;
+#ifdef _WIN32
+        // A batch file with the same effect. The line break it adds to `calls` is 2 bytes too.
+        std::ofstream(root_ / "bin" / "curl.cmd") << "@echo.>> \"%~dp0..\\calls\"\n@type \"%~dp0..\\body\"\n@echo.\n"
+                                                  << "@<nul set /p \"=" << http_code << "\"\n@exit /b " << exit_code << "\n";
+#else
         std::ofstream(root_ / "bin" / "curl") << "#!/bin/sh\necho x >> '" << (root_ / "calls").string() << "'\ncat '"
                                               << (root_ / "body").string() << "'\nprintf '\\n" << http_code
                                               << "'\nexit " << exit_code << "\n";
         fs::permissions(root_ / "bin" / "curl", fs::perms::owner_all);
+#endif
     }
     int calls() const
     {
@@ -153,5 +172,3 @@ TEST(elements_are_read_from_a_file)
     }
     CHECK(missing);
 }
-
-#endif

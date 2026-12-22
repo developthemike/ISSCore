@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install dependencies (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            cmake libglfw3-dev libgl-dev curl xvfb xauth libgl1-mesa-dri
+
+      - name: Install dependencies (macOS)
+        if: runner.os == 'macOS'
+        run: brew install glfw
+
+      # Windows needs nothing installed: CMake downloads and builds GLFW there.
+
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_COMPILE_WARNING_AS_ERROR=ON
+
+      - name: Build
+        run: cmake --build build --config Release --parallel 4
+
+      - name: Test
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Install
+        run: cmake --install build --config Release --prefix install
+
+      # The orbital elements come from a file, because CelesTrak asks programs not to download
+      # them needlessly.
+      - name: Print a report
+        run: |
+          printf '%s\n' 'ISS (ZARYA)' \
+            '1 25544U 98067A   26354.41562872  .00003729  00000+0  73459-4 0  9997' \
+            '2 25544  51.6318  98.3758 0006892 148.4938 211.6465 15.49931469600628' > iss.tle
+          install/bin/isscore --no-gui --lat 29.5593 --lon -95.09 --alt 14 --utc \
+            --time 2026-12-21T07:45 --elements iss.tle
+
+      - name: Draw the window (Linux, software OpenGL)
+        if: runner.os == 'Linux'
+        run: |
+          xvfb-run -a --server-args="-screen 0 1920x1080x24" \
+            install/bin/isscore --lat 29.5593 --lon -95.09 --alt 14 --utc \
+            --time 2026-12-21T07:45 --elements iss.tle --snapshot window.png
+
+      - name: Upload the picture of the window
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@v7
+        with:
+          name: window
+          path: window.png

@@ -1,19 +1,25 @@
 cmake_minimum_required(VERSION 3.20)
+
+# A Release build unless another is asked for. This must come before project(), which with MSVC
+# would otherwise make it a Debug build.
+get_property(MULTI_CONFIG GLOBAL PROPERTY GENERATOR_IS_MULTI_CONFIG)
+if(NOT CMAKE_BUILD_TYPE AND NOT MULTI_CONFIG)
+  set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
+endif()
+
 project(ISSCore VERSION 0.1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
-if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
-  set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
-endif()
 
 option(ISSCORE_BUILD_GUI "Build the window with the maps and charts (needs GLFW and OpenGL)" ON)
 option(ISSCORE_BUILD_TESTS "Build the unit tests" ON)
 
 if(MSVC)
-  set(ISSCORE_WARNINGS /W3 /D_CRT_SECURE_NO_WARNINGS /DNOMINMAX /utf-8)
+  # 5030: "attribute is not recognized", for the [[gnu::...]] ones that other compilers use.
+  set(ISSCORE_WARNINGS /W3 /wd5030 /D_CRT_SECURE_NO_WARNINGS /DNOMINMAX /utf-8)
 else()
   set(ISSCORE_WARNINGS -Wall -Wextra)
 endif()
@@ -43,6 +49,10 @@ add_library(isscore_lib STATIC
   ${MAP_SOURCE})
 target_include_directories(isscore_lib PUBLIC src)
 target_compile_options(isscore_lib PRIVATE ${ISSCORE_WARNINGS})
+if(MSVC)
+  # Goes into the programs that use the library: file names are UTF-8 on Windows too.
+  target_sources(isscore_lib INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/src/isscore.manifest)
+endif()
 
 add_executable(isscore src/main.cpp)
 target_compile_options(isscore PRIVATE ${ISSCORE_WARNINGS})
@@ -54,7 +64,23 @@ if(ISSCORE_BUILD_GUI)
   set(OpenGL_GL_PREFERENCE GLVND)
   find_package(OpenGL REQUIRED)
   find_package(Threads REQUIRED)
-  find_package(glfw3 3.3 REQUIRED)
+
+  # GLFW comes from the system by default. Windows has no system package, so there (or with
+  # -DISSCORE_FETCH_GLFW=ON anywhere) a pinned release is downloaded and built with the program.
+  option(ISSCORE_FETCH_GLFW "Download and build GLFW instead of using an installed copy" ${WIN32})
+  if(ISSCORE_FETCH_GLFW)
+    set(GLFW_BUILD_DOCS OFF CACHE BOOL "" FORCE)
+    set(GLFW_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+    set(GLFW_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+    set(GLFW_INSTALL OFF CACHE BOOL "" FORCE)
+    FetchContent_Declare(glfw
+      URL https://github.com/glfw/glfw/archive/refs/tags/3.4.tar.gz
+      URL_HASH SHA256=c038d34200234d071fae9345bc455e4a8f2f544ab60150765d7704e08f3dac01
+      DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
+    FetchContent_MakeAvailable(glfw)
+  else()
+    find_package(glfw3 3.3 REQUIRED)
+  endif()
 
   # Dear ImGui is distributed as sources to compile in; download a pinned release.
   FetchContent_Declare(imgui
