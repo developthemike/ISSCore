@@ -17,9 +17,14 @@ Needs a C++20 compiler, CMake 3.20+, GLFW 3.3+ and OpenGL, and the `curl` progra
 
 ```sh
 sudo apt install build-essential cmake libglfw3-dev libgl-dev curl   # Debian/Ubuntu
+brew install cmake glfw                                              # macOS
 cmake -S . -B build
 cmake --build build -j
 ```
+
+On macOS, the compiler comes with Xcode or its command line tools, and OpenGL and `curl` with the
+system. To build without an installed GLFW, add `-DISSCORE_FETCH_GLFW=ON` to the first `cmake`
+command: the build then downloads GLFW 3.4 itself.
 
 On Windows, all it takes is Visual Studio with the **Desktop development with C++** workload: CMake
 comes with it, `curl` with Windows, and the build downloads GLFW 3.4 itself. In a **Developer
@@ -31,8 +36,8 @@ cmake --build build --config Release -j
 ```
 
 The first build downloads [Dear ImGui](https://github.com/ocornut/imgui) 1.93.0. Tested on Ubuntu
-26.04 with GCC 15, on Wayland and X11, and on Windows 11 with Visual Studio 2026. The code has
-branches for macOS, but has not been built there.
+26.04 with GCC 15, on Wayland and X11, on Windows 11 with Visual Studio 2026, and on macOS 27
+(Apple silicon) with Xcode 27.
 
 ## Run
 
