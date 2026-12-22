@@ -45,6 +45,15 @@ TEST(times_are_formatted)
     CHECK(format_age(12.3 * 86400.0) == "12.3 days");
 }
 
+TEST(the_local_zone_has_a_short_name)
+{
+    // Which one depends on the computer, but it must fit into the window: not "Eastern Standard Time".
+    for (const int month : {1, 7}) {
+        const std::string name = zone_name(utc_from_date(2026, month, 1.0), Zone::Local);
+        CHECK(!name.empty() && name.size() <= 12);
+    }
+}
+
 TEST(sidereal_angle_matches_references)
 {
     const double degrees = 180.0 / std::numbers::pi;

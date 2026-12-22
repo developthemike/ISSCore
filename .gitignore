@@ -2,6 +2,7 @@
 build/
 build-*/
 cmake-build-*/
+out/
 compile_commands.json
 
 # Python
@@ -9,6 +10,7 @@ __pycache__/
 
 # Editor and tooling
 .cache/
+.vs/
 .vscode/
 .idea/
 *.swp

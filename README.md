@@ -21,9 +21,18 @@ cmake -S . -B build
 cmake --build build -j
 ```
 
+On Windows, all it takes is Visual Studio with the **Desktop development with C++** workload: CMake
+comes with it, `curl` with Windows, and the build downloads GLFW 3.4 itself. In a **Developer
+PowerShell for VS**:
+
+```powershell
+cmake -S . -B build
+cmake --build build --config Release -j
+```
+
 The first build downloads [Dear ImGui](https://github.com/ocornut/imgui) 1.93.0. Tested on Ubuntu
-26.04 with GCC 15, on Wayland and X11. The code has branches for macOS and Windows, but has not
-been built on either.
+26.04 with GCC 15, on Wayland and X11, and on Windows 11 with Visual Studio 2026. The code has
+branches for macOS, but has not been built there.
 
 ## Run
 
@@ -32,6 +41,8 @@ been built on either.
 ./build/isscore --lat 29.5593N --lon 95.09W --alt 46ft  # the same place
 ./build/isscore                                         # type the place into the window instead
 ```
+
+On Windows the program is `.\build\Release\isscore.exe`; the options are the same.
 
 Add any of these; `--help` lists the rest:
 
@@ -106,15 +117,15 @@ amateur radio licence.
 
 - **Orbital elements:** [CelesTrak](https://celestrak.org), catalog number 25544. As its
   [usage policy](https://celestrak.org/usage-policy.php) asks, the program downloads them at most
-  every 2 hours and does not retry after an error. The last copy stays in `~/.cache/isscore`, and is
-  used, with a warning, when there is no network.
+  every 2 hours and does not retry after an error. The last copy stays in `~/.cache/isscore` (on
+  Windows in `%LOCALAPPDATA%\isscore`), and is used, with a warning, when there is no network.
 - **Maps:** [Natural Earth](https://www.naturalearthdata.com) 1:10m, public domain. They are compiled
   into the program. `tools/make_map_data.py` rebuilds `data/map.bin` from the originals.
 
 ## Test
 
 ```sh
-ctest --test-dir build --output-on-failure
+ctest --test-dir build --output-on-failure              # on Windows, add -C Release
 ```
 
 The tests need no window and no network. They check the orbit model, passes and Doppler shifts

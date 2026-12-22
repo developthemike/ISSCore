@@ -26,7 +26,8 @@ enum class Zone { Utc, Local };
 // strftime() in UTC or in the computer's time zone. Rounds to the nearest second.
 std::string format_time(double time, Zone zone, const char* format);
 
-// The zone's abbreviation at that time: "UTC", "EST", "CEST".
+// The zone's abbreviation at that time: "UTC", "EST", "CEST". For zones that Windows has none for
+// it is like "GMT+2" there.
 std::string zone_name(double time, Zone zone);
 
 // "8.6 h" or "12.3 days"

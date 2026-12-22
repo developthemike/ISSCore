@@ -7,6 +7,7 @@
 #include <cstdlib>
 #include <ctime>
 #include <numbers>
+#include <stdexcept>
 
 namespace iss {
 
@@ -82,7 +83,19 @@ std::string format_time(double time, Zone zone, const char* format)
 
 std::string zone_name(double time, Zone zone)
 {
-    return zone == Zone::Utc ? "UTC" : format_time(time, zone, "%Z");
+    if (zone == Zone::Utc)
+        return "UTC";
+#ifdef _MSC_VER
+    // Here %Z is the zone's full name, such as "Eastern Standard Time". The time zone database
+    // that comes with Windows 10 1903 and later has the abbreviation.
+    try {
+        const std::chrono::sys_seconds second{std::chrono::seconds{std::llround(time)}};
+        return std::chrono::current_zone()->get_info(second).abbrev;
+    } catch (const std::runtime_error&) {
+        // The full name will have to do.
+    }
+#endif
+    return format_time(time, zone, "%Z");
 }
 
 std::string format_age(double seconds)
