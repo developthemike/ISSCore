@@ -52,6 +52,20 @@ TEST(the_tuning_table_covers_the_pass)
     CHECK(text.find("-0.0") == std::string::npos);
 }
 
+TEST(a_pass_is_exported_as_json)
+{
+    const Fixture                  f;
+    const std::vector<std::string> lines = lines_of(tuning_json(f.passes.at(0), f.orbit, f.observer, {145.990, 437.800}, 60.0));
+    // 7 lines before the points and 2 after them; the points are the 14 rows of the tuning table.
+    CHECK(lines.size() == 23);
+    CHECK(lines.at(1) == "  \"latitude_deg\": 29.559300,");
+    CHECK(lines.at(5) == "  \"downlink_mhz\": 437.8000,");
+    CHECK(lines.at(7) == "    {\"time\": \"2026-12-21T07:41:50Z\", \"az_deg\": 202.9, \"el_deg\": 0.0, "
+                         "\"transmit_mhz\": 145.9868, \"receive_mhz\": 437.8097},");
+    CHECK(lines.at(20).back() == '}');  // no comma after the last point
+    CHECK(lines.back() == "}");
+}
+
 TEST(tuning_moments_are_in_order_and_inside_the_pass)
 {
     const Fixture               f;

@@ -68,6 +68,7 @@ Add any of these; `--help` lists the rest:
 | Mouse over a chart or the table | show that moment in all of them |
 | Wheel over the place map | zoom, from 25 to 3000 km around you |
 | U, or click on a clock | switch between local time and UTC |
+| "Export pass" button | save the chosen pass as JSON in the current folder, e.g. `iss-20261221-074150Z.json`: time (UTC), azimuth, elevation, transmit and receive frequency |
 | Esc / Q | quit |
 
 ## What's on screen

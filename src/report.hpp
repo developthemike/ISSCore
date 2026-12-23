@@ -37,6 +37,9 @@ std::string pass_list(const std::vector<Pass>& passes, Zone zone);
 std::string tuning_table(const Pass& pass, int number, const Sgp4& orbit, const Observer& observer,
                          const Radio& radio, double step, Zone zone);
 
+// The same moments and frequencies as JSON, for other programs. Times are UTC.
+std::string tuning_json(const Pass& pass, const Sgp4& orbit, const Observer& observer, const Radio& radio, double step);
+
 // The moments a tuning table lists: AOS, whole multiples of `step` after midnight UTC, the peak
 // and LOS.
 std::vector<Sighting> tuning_moments(const Pass& pass, const Sgp4& orbit, const Observer& observer, double step);
