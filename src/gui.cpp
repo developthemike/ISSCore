@@ -5,6 +5,8 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <filesystem>
+#include <fstream>
 #include <future>
 #include <stdexcept>
 #include <thread>
@@ -324,7 +326,8 @@ private:
         }
         ImGui::PopStyleVar();
 
-        if (!begin_table("passes", {"Date", "AOS", "Az", "Highest", "LOS", "Az##los", "Length"}, {0, 0}))
+        if (!begin_table("passes", {"Date", "AOS", "Az", "Highest", "LOS", "Az##los", "Length"},
+                         {0, -ImGui::GetFrameHeightWithSpacing()}))
             return;
         for (size_t i = 0; i < passes_.size(); ++i) {
             const Pass& p = passes_[i];
@@ -349,6 +352,33 @@ private:
             cell(format_countdown(p.duration()), kSoftText);
         }
         ImGui::EndTable();
+
+        if (!selected_pass())
+            return;
+        // The label changes with the pass, the identity after ### does not.
+        if (ImGui::Button(text_of("Export pass %zu to JSON###export", selected_ + 1).c_str()))
+            export_pass(*selected_pass());
+        ImGui::SetItemTooltip("Save its times, directions and frequencies in the current folder");
+        if (!export_note_.empty()) {
+            ImGui::SameLine();
+            ImGui::PushFont(nullptr, 0.87f * ImGui::GetStyle().FontSizeBase);
+            ImGui::AlignTextToFramePadding();
+            ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(export_failed_ ? kWarning : kSoftText), "%s", export_note_.c_str());
+            ImGui::PopFont();
+            ImGui::SetItemTooltip("%s", export_path_.c_str());
+        }
+    }
+
+    // Writes the rows of the tuning table to a file named after the start of the pass.
+    void export_pass(const Pass& pass)
+    {
+        const std::string name = "iss-" + format_time(pass.aos.time, Zone::Utc, "%Y%m%d-%H%M%SZ") + ".json";
+        std::ofstream     file(name, std::ios::binary);
+        file << tuning_json(pass, *orbit_, *observer_, options_.radio, options_.step);
+        export_failed_ = !file.flush();
+        export_note_   = export_failed_ ? "Cannot write the file" : "Saved " + name;
+        std::error_code error;
+        export_path_ = std::filesystem::absolute(name, error).string();
     }
 
     void tuning_panel()
@@ -511,6 +541,8 @@ private:
     std::vector<Pass> passes_;
     double            passes_valid_until_ = 0.0;
     size_t            selected_           = 0;
+    std::string       export_note_, export_path_;  // the result of the last export, and its file
+    bool              export_failed_ = false;
 
     std::optional<double> cursor_, pointed_at_;  // the time under the mouse, in this and the next frame
     double                current_row_ = 0.0;

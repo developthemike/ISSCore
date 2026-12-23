@@ -109,4 +109,23 @@ std::string tuning_table(const Pass& pass, int number, const Sgp4& orbit, const 
     return out;
 }
 
+std::string tuning_json(const Pass& pass, const Sgp4& orbit, const Observer& observer, const Radio& radio, double step)
+{
+    const Geodetic& here = observer.place();
+    std::string     out  = "{\n";
+    append(out, "  \"latitude_deg\": %.6f,\n  \"longitude_deg\": %.6f,\n  \"altitude_m\": %.1f,\n", here.latitude,
+           here.longitude, here.altitude * 1000.0);
+    append(out, "  \"uplink_mhz\": %.4f,\n  \"downlink_mhz\": %.4f,\n  \"points\": [", radio.uplink, radio.downlink);
+    const char* separator = "\n";
+    for (const Sighting& s : tuning_moments(pass, orbit, observer, step)) {
+        const double azimuth = std::fmod(std::round(s.look.azimuth * 10.0) / 10.0, 360.0);  // 359.97 is 0, not 360
+        append(out, "%s    {\"time\": \"%s\", \"az_deg\": %.1f, \"el_deg\": %.1f, \"transmit_mhz\": %.4f, \"receive_mhz\": %.4f}",
+               separator, format_time(s.time, Zone::Utc, "%Y-%m-%dT%H:%M:%SZ").c_str(), azimuth, std::abs(s.look.elevation),
+               transmit_frequency(radio.uplink, s.look.range_rate), receive_frequency(radio.downlink, s.look.range_rate));
+        separator = ",\n";
+    }
+    out += "\n  ]\n}\n";
+    return out;
+}
+
 }  // namespace iss
