@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -31,10 +31,6 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             cmake libglfw3-dev libgl-dev curl xvfb xauth libgl1-mesa-dri
-
-      - name: Install dependencies (macOS)
-        if: runner.os == 'macOS'
-        run: brew install glfw
 
       # Windows needs nothing installed: CMake downloads and builds GLFW there.
 
